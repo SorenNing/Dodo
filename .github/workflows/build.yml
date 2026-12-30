@@ -22,6 +22,8 @@ jobs:
           git clone --depth 1 https://github.com/ginsudev/Shook.git "$HOME/theos/mod/shook"
           git clone https://github.com/theos/sdks.git /tmp/sdks
           cp -r /tmp/sdks/*.sdk "$HOME/theos/sdks/" || true
+          SDKPATH=$(xcrun --sdk iphoneos --show-sdk-path); echo "Xcode SDK: $SDKPATH"
+          sudo cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/." "$SDKPATH/System/Library/PrivateFrameworks/" || cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/." "$SDKPATH/System/Library/PrivateFrameworks/"
           ls "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
