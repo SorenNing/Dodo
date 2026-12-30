@@ -20,6 +20,9 @@ jobs:
           path: |
             ~/theos
             ~/Library/Caches/Homebrew
+            /usr/local/Cellar/ldid
+            /usr/local/Cellar/dpkg
+            /usr/local/Cellar/openssl@3
           key: theos-${{ matrix.os }}-v1
 
       - name: Install Theos
@@ -38,6 +41,7 @@ jobs:
       - name: Build dependencies (Comet, GSCore)
         run: |
           export THEOS="$HOME/theos"
+          if [ -d "$THEOS/lib/Comet.framework" ] && [ -d "$THEOS/lib/GSCore.framework" ]; then echo "Comet/GSCore framework 已缓存，跳过"; exit 0; fi
           for repo in Comet GSCore; do
             git clone --depth 1 "https://github.com/ginsudev/$repo.git" "/tmp/$repo"
             make -C "/tmp/$repo" package FINALPACKAGE=1 ROOTLESS=1
@@ -50,7 +54,7 @@ jobs:
       - name: Build Dodo (rootless)
         run: |
           export THEOS="$HOME/theos"
-          make package FINALPACKAGE=1 ROOTLESS=1
+          make package FINALPACKAGE=1 ROOTLESS=1 ARCHS=arm64e
           mkdir -p dist
           cp packages/*.deb dist/ || true
           ls -la dist packages || true
