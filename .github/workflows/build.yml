@@ -39,6 +39,8 @@ jobs:
           ls "$SDKPATH/System/Library/PrivateFrameworks" | grep -i spring || echo "no spring in xcode sdk"
           for d in "$HOME"/theos/sdks/*.sdk; do for fw in SpringBoard SpringBoardServices SpringBoardFoundation MediaRemote MobileTimer SpringBoardUI CoverSheet WeatherFoundation UserNotificationsUIKit; do cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/$fw.framework" "$d/System/Library/PrivateFrameworks/" 2>/dev/null || true; done; done
           ls "$HOME/theos/sdks/iPhoneOS15.6.sdk/System/Library/PrivateFrameworks" | grep -i spring || echo "no spring in 15.6"
+          for fw in SpringBoard SpringBoardServices SpringBoardFoundation MediaRemote MobileTimer SpringBoardUI CoverSheet WeatherFoundation UserNotificationsUIKit; do if [ -f "$SDKPATH/System/Library/PrivateFrameworks/$fw.tbd" ] && [ ! -d "$SDKPATH/System/Library/PrivateFrameworks/$fw.framework" ]; then sudo mkdir -p "$SDKPATH/System/Library/PrivateFrameworks/$fw.framework"; sudo cp "$SDKPATH/System/Library/PrivateFrameworks/$fw.tbd" "$SDKPATH/System/Library/PrivateFrameworks/$fw.framework/$fw.tbd"; fi; done           ls "$SDKPATH/System/Library/PrivateFrameworks" | grep -i spring           ls "$HOME/theos/sdks"
+          ls "$SDKPATH/System/Library/PrivateFrameworks" | grep -i spring
           ls "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
