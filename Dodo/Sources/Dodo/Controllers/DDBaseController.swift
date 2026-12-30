@@ -23,11 +23,23 @@ final class DDBaseController: UIViewController {
         addChild(hostingController)
         view.addSubview(hostingController.view)
         hostingController.didMove(toParent: self)
-    }
-    
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
+        // Pin the hosting view immediately. Waiting until viewDidAppear left it
+        // unconstrained for the first lock screen layout pass, so the bottom
+        // content sat too low and was clipped by the screen edge until a
+        // scroll forced another layout pass.
         setupConstrains()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
     }
     
     // The lock screen only asks its direct children for Always-On updates, so pass them on to SwiftUI.
@@ -49,11 +61,23 @@ final class DDBaseController: UIViewController {
         hostingController.view.layoutIfNeeded()
     }
     
+    private var trailingConstraint: NSLayoutConstraint?
+
     func setupConstrains() {
-        hostingController.view.topAnchor.constraint(equalTo: view.topAnchor).isActive = true
-        hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor).isActive = true
-        hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor).isActive = true
-        hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor).isActive = !LocalState.shared.isLandscape
-        hostingController.view.updateConstraints()
+        // Activate once; re-adding a fresh set on every appearance stacked
+        // duplicate constraints and left the first frame unconstrained.
+        if trailingConstraint == nil {
+            let trailing = hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            trailingConstraint = trailing
+            NSLayoutConstraint.activate([
+                hostingController.view.topAnchor.constraint(equalTo: view.topAnchor),
+                hostingController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                trailing
+            ])
+        }
+        trailingConstraint?.isActive = !LocalState.shared.isLandscape
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
     }
 }

@@ -53,7 +53,12 @@ final class LayoutHooks {
         func viewWillAppear(_ animated: Bool) {
             orig.viewWillAppear(animated)
             trailingConstraint.isActive = !LocalState.shared.isLandscape
+            // Force the bottom content into place before the first frame is
+            // shown; setNeedsLayout alone deferred it until a scroll.
             target.view.setNeedsLayout()
+            target.view.layoutIfNeeded()
+            dodoController.view.setNeedsLayout()
+            dodoController.view.layoutIfNeeded()
         }
         
         @Hook("_listViewDefaultContentInsets")
