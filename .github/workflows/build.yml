@@ -1,0 +1,55 @@
+name: Build Dodo
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          brew install ldid dpkg
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git clone https://github.com/theos/sdks.git /tmp/sdks
+          cp -r /tmp/sdks/*.sdk "$HOME/theos/sdks/" || true
+          ls "$HOME/theos/sdks"
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+
+      - name: Build dependencies (Comet, GSCore)
+        run: |
+          export THEOS="$HOME/theos"
+          for repo in Comet GSCore; do
+            git clone --depth 1 "https://github.com/ginsudev/$repo.git" "/tmp/$repo"
+            make -C "/tmp/$repo" package FINALPACKAGE=1 ROOTLESS=1
+            fw=$(find "/tmp/$repo/.theos" -maxdepth 4 -name "$repo.framework" -type d | head -1)
+            echo "$repo framework: $fw"
+            cp -R "$fw" "$THEOS/lib/"
+          done
+          ls "$THEOS/lib"
+
+      - name: Build Dodo (rootless)
+        run: |
+          export THEOS="$HOME/theos"
+          make package FINALPACKAGE=1 ROOTLESS=1
+          mkdir -p dist
+          cp packages/*.deb dist/ || true
+          ls -la dist packages || true
+
+      - name: Build Dodo (roothide)
+        run: |
+          export THEOS="$HOME/theos"
+          make clean || true
+          THEOS_PACKAGE_SCHEME=roothide make package FINALPACKAGE=1 ARCHS=arm64e
+          cp packages/*.deb dist/ || true
+          ls -la dist
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: dodo-packages
+          path: dist/*.deb
+          if-no-files-found: error
