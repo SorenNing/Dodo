@@ -23,7 +23,7 @@ jobs:
             /usr/local/Cellar/ldid
             /usr/local/Cellar/dpkg
             /usr/local/Cellar/openssl@3
-          key: theos-${{ matrix.os }}-v1
+          key: theos-${{ matrix.os }}-v2
 
       - name: Install Theos
         run: |
@@ -34,7 +34,7 @@ jobs:
           git clone https://github.com/theos/sdks.git /tmp/sdks
           cp -r /tmp/sdks/*.sdk "$HOME/theos/sdks/" || true
           SDKPATH=$(xcrun --sdk iphoneos --show-sdk-path); echo "Xcode SDK: $SDKPATH"
-          sudo cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/." "$SDKPATH/System/Library/PrivateFrameworks/" || cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/." "$SDKPATH/System/Library/PrivateFrameworks/"
+          for fw in SpringBoard SpringBoardServices SpringBoardFoundation MediaRemote MobileTimer SpringBoardUI CoverSheet WeatherFoundation UserNotificationsUIKit; do sudo cp -R "$HOME/theos/sdks/iPhoneOS16.5.sdk/System/Library/PrivateFrameworks/$fw.framework" "$SDKPATH/System/Library/PrivateFrameworks/" 2>/dev/null || echo "missing $fw"; done
           ls "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
 
