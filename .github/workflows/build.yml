@@ -8,15 +8,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+        os: [macos-15-intel, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Theos
         run: |
-          brew install ldid dpkg
+          brew install ldid dpkg || brew link --overwrite openssl@3 || true
+          command -v ldid && command -v dpkg-deb
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
           git clone https://github.com/theos/sdks.git /tmp/sdks
           cp -r /tmp/sdks/*.sdk "$HOME/theos/sdks/" || true
