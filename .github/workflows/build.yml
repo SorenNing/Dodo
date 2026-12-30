@@ -19,6 +19,7 @@ jobs:
           brew install ldid dpkg || brew link --overwrite openssl@3 || true
           command -v ldid && command -v dpkg-deb
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git clone --depth 1 https://github.com/ginsudev/Shook.git "$HOME/theos/mod/shook"
           git clone https://github.com/theos/sdks.git /tmp/sdks
           cp -r /tmp/sdks/*.sdk "$HOME/theos/sdks/" || true
           ls "$HOME/theos/sdks"
